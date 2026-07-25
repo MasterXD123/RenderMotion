@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# Outputs generados por el motor (MOV transparentes)
+sesiones/*/output/*
+!sesiones/*/output/.gitkeep
+
+# Logs de render
+sesiones/*/temp/*
+!sesiones/*/temp/.gitkeep
+
+# Entorno / IDE
+.env
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

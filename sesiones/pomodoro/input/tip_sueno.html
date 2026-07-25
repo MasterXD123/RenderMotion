@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="animation-id" content="tip_sueno">
+  <meta name="animation-duration" content="3.2">
+  <meta name="sfx-in" content="bubble_pop">
+  <meta name="sfx-out" content="pop_out">
+  <title>Sueño y Memoria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      background: transparent !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="w-full h-full flex items-center justify-center p-8">
+    <div id="badge" class="flex flex-col items-center justify-center bg-indigo-950/60 backdrop-blur-md border-2 border-indigo-500/40 w-80 h-80 rounded-full text-white text-center shadow-indigo-500/20">
+      <span class="text-6xl mb-2">🌙</span>
+      <span class="text-5xl font-black text-indigo-300">7 - 8 HRS</span>
+      <span class="text-sm font-bold tracking-widest text-indigo-200/80 mt-2">SIN SUEÑO NO HAY MEMORIA</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline();
+
+    // Intro (0.4s)
+    tl.from("#badge", {
+      scale: 0,
+      rotation: 45,
+      duration: 0.4,
+      ease: "back.out(1.8)"
+    })
+    // Flotación constante
+    .to("#badge", {
+      y: -15,
+      duration: 1.2,
+      yoyo: true,
+      repeat: 1,
+      ease: "sine.inOut"
+    })
+    // Outro (0.4s)
+    .to("#badge", {
+      scale: 1.2,
+      opacity: 0,
+      duration: 0.4,
+      ease: "power2.in"
+    });
+  </script>
+</body>
+</html>

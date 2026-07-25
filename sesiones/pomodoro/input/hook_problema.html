@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="animation-id" content="hook_problema">
+  <meta name="animation-duration" content="3.6">
+  <meta name="sfx-loop" content="glitch">
+  <meta name="sfx-out" content="pop_out">
+  <title>Hook Typewriter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      background: transparent !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+    .cursor::after {
+      content: '|';
+      opacity: 1;
+      animation: blink 0.6s infinite alternate;
+      color: #ef4444;
+    }
+    @keyframes blink {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="w-full h-full flex items-center justify-center p-12">
+    <div class="text-center">
+      <h1 class="text-6xl font-black text-white leading-tight drop-shadow-2xl">
+        <span id="typewriter" class="cursor bg-clip-text text-transparent bg-gradient-to-r from-red-500 via-orange-400 to-yellow-300"></span>
+      </h1>
+    </div>
+  </div>
+
+  <script>
+    gsap.registerPlugin(TextPlugin);
+    const tl = gsap.timeline();
+
+    // Intro (0.4s fade/scale)
+    tl.from("body", { opacity: 0, duration: 0.4 })
+      // Máquina de escribir
+      .to("#typewriter", {
+        duration: 1.8,
+        text: "¿ESTUDIAS HORAS Y NO RETIENES NADA?",
+        ease: "none"
+      })
+      // Pausa / Mantenimiento
+      .to({}, { duration: 1.0 })
+      // Outro (0.4s)
+      .to(".text-center", { scale: 0.8, opacity: 0, duration: 0.4, ease: "power2.in" });
+  </script>
+</body>
+</html>

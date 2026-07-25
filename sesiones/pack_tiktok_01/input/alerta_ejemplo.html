@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="animation-id" content="alerta_ejemplo">
+<title>Alerta Overlay</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  html, body {
+    background: transparent !important;
+    overflow: hidden;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+  <div class="w-full h-full flex items-center justify-center">
+    <div id="box" class="bg-pink-500 text-white text-6xl font-bold px-12 py-8 rounded-3xl opacity-0">
+      ¡Nueva alerta!
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline();
+    tl.to("#box", { opacity: 1, scale: 1.1, duration: 0.5, ease: "back.out(2)" })
+      .to("#box", { scale: 1, duration: 0.3 })
+      .to("#box", { y: -20, duration: 0.6, ease: "sine.inOut" })
+      .to("#box", { y: 0, duration: 0.6, ease: "sine.inOut" })
+      .to("#box", { opacity: 0, duration: 0.4 }, "+=0.5");
+  </script>
+</body>
+</html>

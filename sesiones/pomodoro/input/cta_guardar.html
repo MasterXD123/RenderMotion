@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="animation-id" content="cta_guardar">
+  <meta name="animation-duration" content="2.3">
+  <meta name="sfx-in" content="click">
+  <meta name="sfx-out" content="pop_out">
+  <title>CTA Guardar y Seguir</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      background: transparent !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="w-full h-full flex items-center justify-center p-8 gap-6">
+    <div id="btn-save" class="flex items-center gap-3 bg-amber-500 text-black px-8 py-5 rounded-2xl text-2xl font-black shadow-lg">
+      <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+      <span>GUARDA</span>
+    </div>
+
+    <div id="btn-follow" class="flex items-center gap-3 bg-red-600 text-white px-8 py-5 rounded-2xl text-2xl font-black shadow-lg">
+      <span class="text-3xl">+</span>
+      <span>SÍGUEME</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline();
+
+    // Intro (0.4s)
+    tl.from("#btn-save, #btn-follow", {
+      y: 100,
+      opacity: 0,
+      duration: 0.4,
+      stagger: 0.1,
+      ease: "power4.out"
+    })
+    // Animación de click/pulse
+    .to("#btn-save", { scale: 1.15, duration: 0.25, yoyo: true, repeat: 1, ease: "power1.inOut" })
+    .to("#btn-follow", { scale: 1.15, duration: 0.25, yoyo: true, repeat: 1, ease: "power1.inOut" }, "-=0.1")
+    // Outro (0.4s)
+    .to("#btn-save, #btn-follow", {
+      scale: 0.5,
+      opacity: 0,
+      duration: 0.4,
+      stagger: 0.05,
+      ease: "power2.in"
+    }, "+=0.5");
+  </script>
+</body>
+</html>

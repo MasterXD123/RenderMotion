@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="animation-id" content="efecto_cerebro">
+  <meta name="animation-duration" content="2.1">
+  <meta name="sfx-in" content="glitch">
+  <meta name="sfx-out" content="pop_out">
+  <title>Cerebro Neón</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      background: transparent !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="w-full h-full flex flex-col items-center justify-center p-8">
+    <div id="brain-box" class="flex flex-col items-center">
+      <div id="brain" class="text-9xl mb-2 filter drop-shadow-[0_0_20px_rgba(236,72,153,0.8)]">🧠</div>
+      <div id="glow-text" class="bg-pink-500/20 border border-pink-400/50 px-6 py-2 rounded-full text-pink-300 font-extrabold text-2xl backdrop-blur-md">
+        CONSOLIDANDO MEMORIA
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline();
+
+    // Intro (0.4s)
+    tl.from("#brain", { scale: 0, rotation: -45, duration: 0.4, ease: "back.out(2)" })
+      .from("#glow-text", { y: 20, opacity: 0, duration: 0.3 }, "-=0.2")
+      // Pulso de cerebro latiendo
+      .to("#brain", { scale: 1.2, duration: 0.3, repeat: 3, yoyo: true, ease: "power1.inOut" })
+      // Outro (0.4s)
+      .to("#brain-box", { opacity: 0, y: -50, duration: 0.4, ease: "power3.in" });
+  </script>
+</body>
+</html>

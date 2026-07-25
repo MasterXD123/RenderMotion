@@ -1,0 +1,39 @@
+{
+  "fps": 30,
+  "duration_seconds": 4,
+  "viewport": {
+    "width": 720,
+    "height": 1280
+  },
+  "capture": {
+    "scale_factor": 0.5,
+    "comment_scale_factor": "Captura a la mitad de resolución (540x960) y luego escala en ffmpeg. Ponlo en 1.0 si tu maquina es potente y quieres capturar a resolucion nativa."
+  },
+  "ffmpeg": {
+    "video_bitrate": "3M",
+    "codec": "png",
+    "pixel_format": "rgba",
+    "extension": "mov",
+    "cpu_used": 5,
+    "deadline": "realtime",
+    "comment_cpu_used": "0 = mejor calidad/mas lento, 5 = mas rapido/menor calidad. Para maquinas modestas, usa 4 o 5."
+  },
+  "paths": {
+    "sessions_dir": "sesiones",
+    "sfx_dir": "assets/sfx"
+  },
+  "sfx_library": {
+    "pop_in": "assets/sfx/Pop_in.wav",
+    "pop_out": "assets/sfx/Pop_out.wav",
+    "whoosh": "assets/sfx/Whoosh.wav",
+    "whoosh_fast": "assets/sfx/whoosh_fast.wav",
+    "bubble_pop": "assets/sfx/bubble_pop.wav",
+    "cash": "assets/sfx/cash.wav",
+    "hit": "assets/sfx/cinematic_hit.wav",
+    "clock_loop": "assets/sfx/clock.wav",
+    "glitch": "assets/sfx/glitch.wav",
+    "click": "assets/sfx/ui_click.wav",
+    "beep": "assets/sfx/ui_beep_double.wav",
+    "keyboard_single": "assets/sfx/keyboard_single.wav"
+  }
+}

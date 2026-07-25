@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="animation-id" content="tip_feynman">
+  <meta name="animation-duration" content="3.2">
+  <meta name="sfx-in" content="beep">
+  <meta name="sfx-loop" content="keyboard_single">
+  <meta name="sfx-out" content="pop_out">
+  <title>Feynman Typewriter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      background: transparent !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+    .cursor::after {
+      content: '▋';
+      color: #38bdf8;
+      animation: blink 0.5s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="w-full h-full flex flex-col items-center justify-center p-8 gap-6">
+    <div id="icon" class="text-7xl bg-sky-500/20 p-6 rounded-full border border-sky-400/40">🗣️</div>
+    <div class="text-center max-w-xl">
+      <p class="text-3xl font-extrabold text-white leading-snug">
+        <span id="text-feynman" class="cursor text-sky-300"></span>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    gsap.registerPlugin(TextPlugin);
+    const tl = gsap.timeline();
+
+    // Intro ícono (0.4s)
+    tl.from("#icon", { scale: 0, rotation: -180, duration: 0.4, ease: "back.out(2)" })
+      // Typewriter en el texto
+      .to("#text-feynman", {
+        duration: 1.6,
+        text: "EXPLICARLO SIMPLE = ENTENDERLO DE VERDAD",
+        ease: "none"
+      })
+      // Outro (0.4s)
+      .to("#icon, .text-center", { opacity: 0, y: -40, duration: 0.4, ease: "power2.in" }, "+=0.8");
+  </script>
+</body>
+</html>

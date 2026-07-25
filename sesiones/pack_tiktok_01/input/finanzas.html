@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="animation-id" content="motion_financial_battle_v2">
+    <title>Financial Battle Overlay</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            background: transparent !important;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Glassmorphism ultra contrastado para fondo de video */
+        .glass-box {
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Neon Glows gruesos para vídeo */
+        .glow-green {
+            filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.7));
+        }
+
+        .glow-amber {
+            filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.7));
+        }
+    </style>
+</head>
+<body>
+    <div class="w-full h-full flex items-center justify-center p-4">
+        
+        <!-- Contenedor Principal (Optimizado para escalado) -->
+        <div class="glass-box w-full max-w-md rounded-3xl p-7 text-white relative">
+            
+            <!-- HEADER IMPACTANTE -->
+            <div id="header" class="text-center mb-8 opacity-0">
+                <p class="text-emerald-400 font-extrabold text-sm uppercase tracking-wider mb-1">
+                    VALORACIÓN EN MERCADO
+                </p>
+                <h1 class="text-4xl font-black tracking-tight text-white uppercase">
+                    ChatGPT <span class="text-slate-500 font-light">VS</span> CLAUDE
+                </h1>
+            </div>
+
+            <!-- COMPARATIVO 1: CHATGPT -->
+            <div id="card-chatgpt" class="mb-8 opacity-0">
+                <div class="flex justify-between items-end mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-4 h-4 rounded-full bg-emerald-400 inline-block glow-green"></span>
+                        <span class="text-2xl font-black tracking-wide text-white">ChatGPT</span>
+                    </div>
+                    <!-- Valor Numérico Enorme -->
+                    <span id="num-chatgpt" class="text-4xl font-black text-emerald-400 glow-green">$0B</span>
+                </div>
+
+                <!-- Barra Gruesa de Gráfico -->
+                <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                    <div id="bar-chatgpt" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full w-0"></div>
+                </div>
+            </div>
+
+            <!-- COMPARATIVO 2: CLAUDE -->
+            <div id="card-claude" class="opacity-0">
+                <div class="flex justify-between items-end mb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-4 h-4 rounded-full bg-amber-400 inline-block glow-amber"></span>
+                        <span class="text-2xl font-black tracking-wide text-white">Claude</span>
+                    </div>
+                    <!-- Valor Numérico Enorme -->
+                    <span id="num-claude" class="text-4xl font-black text-amber-400 glow-amber">$0B</span>
+                </div>
+
+                <!-- Barra Gruesa de Gráfico -->
+                <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                    <div id="bar-claude" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full w-0"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Coreografía GSAP para Motion Graphics -->
+    <script>
+        const tl = gsap.timeline();
+        const stats = { chatgpt: 0, claude: 0 };
+
+        tl
+        // 1. Entrada rápida y elástica del Header (Pop-in)
+        .fromTo("#header", 
+            { opacity: 0, scale: 0.8, y: -20 },
+            { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.7)" }
+        )
+
+        // 2. Entrada deslizada de las tarjetas
+        .fromTo("#card-chatgpt", 
+            { opacity: 0, x: -40 },
+            { opacity: 1, x: 0, duration: 0.5, ease: "power4.out" },
+            "-=0.2"
+        )
+        .fromTo("#card-claude", 
+            { opacity: 0, x: 40 },
+            { opacity: 1, x: 0, duration: 0.5, ease: "power4.out" },
+            "-=0.3"
+        )
+
+        // 3. Expansión fluida de las Barras del Gráfico
+        .to("#bar-chatgpt", {
+            width: "80%",
+            duration: 1.2,
+            ease: "power3.inOut"
+        }, "-=0.2")
+        .to("#bar-claude", {
+            width: "35%",
+            duration: 1.2,
+            ease: "power3.inOut"
+        }, "-=1.2")
+
+        // 4. Conteo numérico dinámico síncrono
+        .to(stats, {
+            chatgpt: 157,
+            claude: 40,
+            duration: 1.2,
+            ease: "power2.out",
+            onUpdate: function() {
+                document.getElementById("num-chatgpt").innerText = `$${Math.floor(stats.chatgpt)}B`;
+                document.getElementById("num-claude").innerText = `$${Math.floor(stats.claude)}B`;
+            }
+        }, "-=1.2");
+    </script>
+</body>
+</html>

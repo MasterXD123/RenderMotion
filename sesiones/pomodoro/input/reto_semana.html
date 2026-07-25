@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="animation-id" content="reto_semana">
+  <meta name="animation-duration" content="1.8">
+  <meta name="sfx-in" content="whoosh_fast">
+  <meta name="sfx-out" content="whoosh">
+  <title>Reto Semana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      background: transparent !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="w-full h-full flex items-center justify-center p-8">
+    <div id="card" class="bg-emerald-500/20 border border-emerald-400/50 backdrop-blur-md px-8 py-6 rounded-3xl text-white flex items-center gap-6">
+      <div id="check" class="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center text-black font-black text-3xl">
+        ✓
+      </div>
+      <div>
+        <div class="text-3xl font-extrabold text-emerald-300">RETO 7 DÍAS</div>
+        <div class="text-lg opacity-90">Aplica los 3 trucos hoy</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline();
+
+    // Intro (0.4s)
+    tl.from("#card", { x: -100, opacity: 0, duration: 0.4, ease: "power3.out" })
+      .from("#check", { scale: 0, duration: 0.3, ease: "back.out(2)" }, "-=0.1")
+      // Outro (0.4s)
+      .to("#card", { x: 100, opacity: 0, duration: 0.4, ease: "power3.in" }, "+=0.8");
+  </script>
+</body>
+</html>

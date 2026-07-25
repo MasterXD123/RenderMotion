@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="animation-id" content="reloj_reversa">
+<meta name="animation-duration" content="5.0">
+<meta name="sfx-in" content="whoosh_fast">
+<meta name="sfx-loop" content="clock_loop">
+<meta name="sfx-out" content="pop_out">
+<title>Reloj en Reversa</title>
+<!-- Scripts externos: Tailwind CSS y GSAP -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<style>
+  html, body {
+    background: transparent !important;
+    overflow: hidden;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+  }
+  
+  /* Punto de origen unificado en el centro (240px 240px) para las rotaciones */
+  .rotatable {
+    transform-origin: 240px 240px;
+  }
+
+  /* Estilos para el cuerpo y esfera del reloj */
+  .clock-face {
+    fill: rgba(0, 0, 0, 0.3);
+    stroke: rgba(255, 255, 255, 0.15);
+    stroke-width: 2;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Marcas de los minutos y horas */
+  .tick {
+    stroke: rgba(255, 255, 255, 0.6);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .tick-major {
+    stroke: #fff;
+    stroke-width: 4;
+  }
+
+  /* Estilos para las manecillas */
+  .hand-second {
+    stroke: #ff3366;
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.6));
+  }
+  .hand-minute {
+    stroke: #fff;
+    stroke-width: 5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+  }
+  .hand-hour {
+    stroke: #fff;
+    stroke-width: 7;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.3));
+  }
+
+  /* Centro y anillos decorativos */
+  .center-dot {
+    fill: #ff3366;
+    filter: drop-shadow(0 0 12px rgba(255, 51, 102, 0.8));
+  }
+  .glow-ring {
+    fill: none;
+    stroke: rgba(255, 51, 102, 0.15);
+    stroke-width: 1;
+  }
+
+  /* Tipografía de los números del reloj */
+  .label {
+    fill: rgba(255, 255, 255, 0.8);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 32px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-weight: 300;
+  }
+</style>
+</head>
+<body>
+  <div class="w-full h-full flex items-center justify-center">
+    <div class="relative">
+      <svg id="clock" width="480" height="480" viewBox="0 0 480 480">
+        <defs>
+          <radialGradient id="face-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(20,20,30,0.5)"/>
+            <stop offset="100%" stop-color="rgba(10,10,15,0.8)"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Fondo del Reloj -->
+        <circle cx="240" cy="240" r="230" fill="url(#face-grad)" class="clock-face"/>
+        <circle cx="240" cy="240" r="220" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+        <!-- Anillos con pulso brillante -->
+        <circle cx="240" cy="240" r="200" class="glow-ring rotatable" id="ring1"/>
+        <circle cx="240" cy="240" r="210" class="glow-ring rotatable" id="ring2"/>
+
+        <!-- Marcas de la esfera (Ticks) -->
+        <g id="ticks">
+          <!-- Marcas Principales (Horas) -->
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(30 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(60 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(90 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(120 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(150 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(180 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(210 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(240 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(270 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(300 240 240)"/>
+          <line x1="240" y1="40" x2="240" y2="55" class="tick tick-major" transform="rotate(330 240 240)"/>
+
+          <!-- Marcas Secundarias (Minutos) -->
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(6 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(12 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(18 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(24 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(36 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(42 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(48 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(54 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(66 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(72 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(78 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(84 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(96 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(102 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(108 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(114 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(126 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(132 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(138 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(144 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(156 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(162 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(168 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(174 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(186 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(192 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(198 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(204 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(216 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(222 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(228 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(234 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(246 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(252 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(258 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(264 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(276 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(282 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(288 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(294 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(306 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(312 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(318 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(324 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(336 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(342 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(348 240 240)"/>
+          <line x1="240" y1="30" x2="240" y2="38" class="tick" transform="rotate(354 240 240)"/>
+        </g>
+
+        <!-- Números de la carátula -->
+        <text x="240" y="72" class="label">12</text>
+        <text x="408" y="240" class="label">3</text>
+        <text x="240" y="408" class="label">6</text>
+        <text x="72" y="240" class="label">9</text>
+
+        <!-- Manecillas del Reloj -->
+        <g id="hands">
+          <line id="hand-hour" x1="240" y1="240" x2="240" y2="115" class="hand-hour rotatable"/>
+          <line id="hand-minute" x1="240" y1="240" x2="240" y2="85" class="hand-minute rotatable"/>
+          <line id="hand-second" x1="240" y1="240" x2="240" y2="65" class="hand-second rotatable"/>
+          <circle cx="240" cy="240" r="10" class="center-dot"/>
+        </g>
+
+        <!-- Tapón Central -->
+        <circle cx="240" cy="240" r="5" fill="#fff"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    // 1. Efecto inicial de aparición para los números (duración: 0.6s)
+    gsap.fromTo(".label", 
+      { opacity: 0, y: -10 }, 
+      { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "back.out(2)" }
+    );
+
+    // 2. Duración deseada para toda la secuencia en segundos
+    const DURATION = 4;
+
+    // 3. Línea de tiempo principal (Se ejecuta una sola vez)
+    const clockTL = gsap.timeline();
+
+    clockTL
+      // Rotación en reversa del segundero (-1440 grados = 4 vueltas completas)
+      .to("#hand-second", { rotation: -1440, duration: DURATION, ease: "power2.inOut" }, 0)
+      // Rotación en reversa proporcional del minutero
+      .to("#hand-minute", { rotation: -120, duration: DURATION, ease: "power2.inOut" }, 0)
+      // Rotación en reversa proporcional de la manecilla de la hora
+      .to("#hand-hour", { rotation: -10, duration: DURATION, ease: "power2.inOut" }, 0)
+      
+      // Efectos secundarios de brillo y escalado sincronizados con la duración total
+      .to("#ring1", { scale: 1.05, opacity: 0.3, duration: DURATION / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
+      .to("#ring2", { scale: 0.95, opacity: 0.3, duration: DURATION / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
+      .to("#clock", { scale: 1.02, transformOrigin: "240px 240px", duration: DURATION / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+  </script>
+</body>
+</html>
