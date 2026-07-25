@@ -30,10 +30,22 @@
     "bubble_pop": "assets/sfx/bubble_pop.wav",
     "cash": "assets/sfx/cash.wav",
     "hit": "assets/sfx/cinematic_hit.wav",
+    "cinematic_hit": "assets/sfx/cinematic_hit.wav",
     "clock_loop": "assets/sfx/clock.wav",
+    "clock": "assets/sfx/clock.wav",
     "glitch": "assets/sfx/glitch.wav",
     "click": "assets/sfx/ui_click.wav",
+    "ui_click": "assets/sfx/ui_click.wav",
     "beep": "assets/sfx/ui_beep_double.wav",
-    "keyboard_single": "assets/sfx/keyboard_single.wav"
+    "ui_beep_double": "assets/sfx/ui_beep_double.wav",
+    "keyboard_single": "assets/sfx/keyboard_single.wav",
+    "metal_clang": "assets/sfx/metal_clang.wav",
+    "paper_rustle": "assets/sfx/paper_rustle.wav",
+    "riser_heavy": "assets/sfx/riser_heavy.wav",
+    "riser_laser": "assets/sfx/riser_laser.wav",
+    "riser_short": "assets/sfx/riser_short.wav",
+    "sub_bass_drop": "assets/sfx/sub_bass_drop.wav",
+    "swish_cyber": "assets/sfx/swish_cyber.wav",
+    "whoosh_deep": "assets/sfx/whoosh_deep.wav"
   }
 }

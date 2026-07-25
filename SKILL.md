@@ -77,8 +77,16 @@ Utilizan los alias registrados en la biblioteca `"sfx_library"` de `config.json`
 
 ## ⚙️ Configuración (`config.json`)
 
-Mapea los alias semánticos de SFX a los archivos físicos de audio:
+Mapea los alias semánticos de SFX a los archivos físicos de audio reales. La lista completa de efectos SFX disponibles en `assets/sfx/` es:
 
+* **Efectos Pop:** `pop_in` (Pop_in.wav), `pop_out` (Pop_out.wav), `bubble_pop` (bubble_pop.wav)
+* **Efectos Whoosh/Swish:** `whoosh` (Whoosh.wav), `whoosh_fast` (whoosh_fast.wav), `whoosh_deep` (whoosh_deep.wav), `swish_cyber` (swish_cyber.wav)
+* **Efectos Riser (Subidas):** `riser_heavy` (riser_heavy.wav), `riser_laser` (riser_laser.wav), `riser_short` (riser_short.wav)
+* **Efectos UI / Sonidos:** `ui_click` / `click` (ui_click.wav), `ui_beep_double` / `beep` (ui_beep_double.wav), `keyboard_single` (keyboard_single.wav)
+* **Efectos Cinematic & Impactos:** `cinematic_hit` / `hit` (cinematic_hit.wav), `metal_clang` (metal_clang.wav), `sub_bass_drop` (sub_bass_drop.wav)
+* **Otros:** `cash` (cash.wav), `clock` / `clock_loop` (clock.wav), `glitch` (glitch.wav), `paper_rustle` (paper_rustle.wav)
+
+Ejemplo de estructura de `config.json`:
 ```json
 {
   "fps": 30,
@@ -93,6 +101,7 @@ Mapea los alias semánticos de SFX a los archivos físicos de audio:
   "sfx_library": {
     "pop_in": "assets/sfx/Pop_in.wav",
     "pop_out": "assets/sfx/Pop_out.wav",
+    "whoosh_fast": "assets/sfx/whoosh_fast.wav",
     "clock_loop": "assets/sfx/clock.wav"
   }
 }
@@ -122,29 +131,27 @@ Mapea los alias semánticos de SFX a los archivos físicos de audio:
 
 ---
 
-## 📝 Prompt Maestro para Generación con IA (v2.2)
+## 📝 Prompt Maestro para Generación con IA (v2.3)
 
 > Actúa como **Director de Arte de Motion Graphics Senior** especializado en overlays y efectos visuales para TikTok, Reels y Shorts. Tu objetivo es crear un overlay animado de nivel premium utilizando HTML, CSS (Tailwind) y GSAP.
 >
-> Dado un concepto visual, sigue este flujo de diseño y composición:
+> ### ⚙️ CÓMO FUNCIONA EL MOTOR DE RENDER (IMPRESCINDIBLE COMPRENDER):
+> 1. **Time-Seek Headless**: El motor abre la página en Chromium y congela el tiempo. Avanza fotograma a fotograma ejecutando `gsap.seek(t)`. No hay reproducción en tiempo real durante la captura.
+> 2. **Captura Transparente**: Captura capturas de pantalla PNG con fondo transparente (`omit_background: true`) a 30 FPS y luego las une con FFMPEG.
+> 3. **Mezcla Dinámica de Audio**: Mezcla las pistas de SFX (`sfx-in` en t=0s, `sfx-out` en el outro, y `sfx-loop` en bucle) aplicando un fade-out de volumen en los últimos `0.2` segundos.
 >
-> 1. **Dirección Estética (Composición Premium):**
->    * **Tipografía:** Fuentes premium de Google Fonts (como *Inter*, *Outfit*, o *Syne*) cargadas por CDN en el `<head>`.
->    * **Estilos Visuales:** Evita colores genéricos. Prioriza degradados fluidos y glassmorphism (`backdrop-filter: blur`).
->    * **Regla de Sombras (Evitar bordes cortados):** De preferencia, diseña **sin sombras** de bloque (`box-shadow`). Si es imprescindible usarlas, deben estar extremadamente diluidas y con una opacidad muy baja, asegurando un margen o *padding* amplio alrededor del elemento para que la sombra se desvanezca al 100% antes de tocar los bordes del canvas. De lo contrario, se verá una línea cortada al escalar en CapCut.
->    * **Simplicidad y Legibilidad:** Recuerda que los overlays suelen achicarse en la línea de tiempo. Diseña textos grandes, claros y legibles.
+> ### 🛑 QUÉ NO HACER (Causará fallos y errores de renderizado):
+> * **NO usar Animaciones CSS (Keyframes o transiciones CSS)**: Como el tiempo real está congelado y el motor avanza usando `gsap.seek(t)`, las animaciones CSS tradicionales no se moverán o se verán estáticas. **Toda animación debe ser controlada estrictamente por GSAP**.
+> * **NO usar sombras estándar (`box-shadow`, `drop-shadow`) sin márgenes**: Si un elemento toca los bordes del canvas y tiene sombra, la sombra se cortará abruptamente (efecto línea recta). Diseña sin sombras de bloque, o colócales un *padding* generoso.
+> * **NO usar disparadores interactivos (`onclick`, `hover`, `mouseenter`)**: El renderizador es un bot automatizado que no interactúa con la pantalla. Las animaciones deben iniciarse solas y ser lineales en el tiempo.
+> * **NO usar `wait_for_timeout` o esperas de reloj real (`setTimeout`, `setInterval`)**: No funcionarán con `gsap.seek` y congelarán la línea de tiempo.
 >
-> 2. **Coreografía del Movimiento (Principios de Animación):**
->    * **Easing:** Usa curvas orgánicas como `power4.out` para entradas, `back.out(1.5)` para rebotes sutiles o curvas personalizadas.
->    * **Ritmo y Transiciones:** Entrada (Intro) de exactamente `0.4s` y Salida (Outro) de exactamente `0.4s` para garantizar rapidez.
->
-> 3. **Estructura Técnica (Metadatos y Estructura):**
->    * Añade `<meta name="animation-id" content="nombre_unico">` en el `<head>`.
->    * Configura metas de control opcionales si se requiere: `animation-duration`, `animation-in-duration`, `animation-out-duration`, `sfx-in`, `sfx-out`, `sfx-loop`.
->    * Configura `html, body { background: transparent !important; width: 100%; height: 100%; overflow: hidden; margin: 0; }`.
->    * Agrupa todo en un contenedor principal de Tailwind: `<div class="w-full h-full flex items-center justify-center">` para centrar perfectamente el canvas.
->    * Carga Tailwind CSS (`https://cdn.tailwindcss.com`) y GSAP 3 (`https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js`) vía CDN.
->    * Declara una constante global `const tl = gsap.timeline();` autoejecutable.
+> ### ✅ QUÉ SÍ HACER (Mejores prácticas):
+> * **Estructura limpia**: Agrupa todo el diseño en un contenedor centrado con Tailwind: `<div class="w-full h-full flex items-center justify-center">`.
+> * **Control estricto de tiempos**: Configura siempre los tags `<meta>` de tiempos exactos: `animation-duration`, `animation-in-duration`, `animation-out-duration`.
+> * **Asignación de SFX semánticos**: Utiliza la biblioteca de SFX disponible (`pop_in`, `pop_out`, `whoosh`, `whoosh_fast`, `whoosh_deep`, `bubble_pop`, `cash`, `cinematic_hit`, `clock`, `glitch`, `keyboard_single`, `metal_clang`, `paper_rustle`, `riser_heavy`, `riser_laser`, `riser_short`, `sub_bass_drop`, `swish_cyber`, `ui_beep_double`, `ui_click`).
+> * **Tipografía y Estilos Premium**: Carga fuentes de Google Fonts (ej. Montserrat, Outfit, Syne) y usa degradados modernos y efectos de cristal (*glassmorphism*).
+> * **Línea de tiempo GSAP**: Declara una constante global `const tl = gsap.timeline();` autoejecutable para estructurar la coreografía de movimiento.
 >
 > **Estructura HTML Base:**
 > ```html
