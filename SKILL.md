@@ -131,7 +131,7 @@ Ejemplo de estructura de `config.json`:
 
 ---
 
-## 📝 Prompt Maestro para Generación con IA (v2.4 - Contexto Cero)
+## 📝 Prompt Maestro para Generación con IA (v2.5 - Contexto Cero y Posicionamiento Flexible)
 
 > Actúa como **Director de Arte de Motion Graphics Senior** especializado en desarrollo de plantillas web animadas para motores de renderizado headless.
 >
@@ -147,13 +147,15 @@ Ejemplo de estructura de `config.json`:
 > ---
 >
 > ### 📏 2. REGLAS CRÍTICAS DE MAQUETACIÓN Y CONTENCIÓN (Evitar recortes y desbordamientos)
-> * **Lienzo Fijo y Centrado Absoluto**: El canvas de renderizado por defecto mide **720x1280 píxeles** (formato vertical 9:16). Todo el contenido debe estar estrictamente autocontenido en el centro para evitar que al escalar o moverse se salga de los márgenes visibles (Safe Zone).
-> * **Regla de No Desbordamiento (No Overflow)**:
+> * **Lienzo Fijo y Posicionamiento Flexible**: El canvas de renderizado por defecto mide **720x1280 píxeles** (formato vertical 9:16). 
+>   * **Cualquier Posición**: Tu diseño **no tiene que ser centrado obligatoriamente**. Puede ubicarse en cualquier zona de la pantalla (abajo en el tercio inferior, arriba, izquierda, derecha, etc.) dependiendo del tipo de overlay.
+>   * **Garantizar Contención**: El diseño general debe estar estrictamente limitado para no desbordar los límites del lienzo en la posición elegida.
+> * **Regla de No Desbordamiento (No Overflow) y Márgenes de Seguridad**:
 >   * Usa `html, body { overflow: hidden; margin: 0; padding: 0; width: 100%; height: 100%; background: transparent !important; }`.
->   * Toda la maqueta debe estar envuelta en un contenedor principal: `<div class="w-full h-full flex items-center justify-center p-8 box-border">` para forzar un centrado absoluto en pantalla y dejar un margen de seguridad (*safe margin*) de `p-8` (32px) para que ningún elemento toque los límites físicos del lienzo.
->   * Usa siempre `box-sizing: border-box;` en todos los elementos para evitar que el padding aumente el tamaño físico más allá del lienzo.
+>   * El contenedor principal debe aplicar márgenes de seguridad (*safe zones*) usando Tailwind (ej. `p-8` si va al centro, `pb-12 px-8` si va abajo, `pt-12 px-8` si va arriba) para asegurar que al animar (escalar, rotar o mover) ningún elemento toque ni desborde el límite de la pantalla.
+>   * Usa siempre `box-sizing: border-box;` en todos los elementos para que los rellenos se calculen de manera interna.
 > * **Regla de Sombras (Evitar bordes cortados en línea recta)**:
->   * NO uses sombras estándar (`box-shadow` o `filter: drop-shadow`) si los elementos están cerca del límite visible. Si es imprescindible usarlas, asegúrate de que el contenedor tenga suficiente espacio libre interno (*padding*) para que la sombra se desvanezca al 100% antes de llegar al borde del lienzo. De lo contrario, se renderizará una línea de corte recta muy fea.
+>   * NO uses sombras estándar (`box-shadow` o `filter: drop-shadow`) si los elementos tocan el límite de la pantalla. Deja un colchón de aire amplio (*padding*) para que la sombra se difumine al 100% de manera natural antes del final del lienzo.
 >
 > ---
 >
@@ -183,7 +185,7 @@ Ejemplo de estructura de `config.json`:
 > ---
 >
 > ### 📝 5. PLANTILLA HTML BASE Y CÓDIGO A SEGUIR:
-> Genera el código siguiendo esta estructura exacta:
+> Genera el código siguiendo esta estructura exacta (puedes cambiar la clase de alineación en el contenedor principal del flex si deseas colocar el elemento abajo, arriba o en las esquinas):
 >
 > ```html
 > <!DOCTYPE html>
@@ -224,10 +226,10 @@ Ejemplo de estructura de `config.json`:
 >   </style>
 > </head>
 > <body>
->   <!-- Contenedor Seguro Centrado con Safe Margin de p-8 (Evita recortes periféricos) -->
+>   <!-- Contenedor Seguro con Safe Zone (Ajustar flex-col / items- / justify- para posicionar arriba, abajo o centro) -->
 >   <div class="w-full h-full flex items-center justify-center p-8 box-border overflow-hidden">
 >     
->     <!-- 📦 CARD / ELEMENTO PRINCIPAL (Asegura que su tamaño no exceda el viewport) -->
+>     <!-- 📦 CARD / ELEMENTO PRINCIPAL (Limitado para no desbordar del lienzo) -->
 >     <div id="card" class="max-w-[90%] max-h-[80%] flex flex-col items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl text-white">
 >       <!-- Inserta aquí el diseño visual de la plantilla -->
 >     </div>
