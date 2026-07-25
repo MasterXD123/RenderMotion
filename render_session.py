@@ -24,6 +24,14 @@ import shutil
 from bs4 import BeautifulSoup
 import inquirer
 
+# Asegurar soporte UTF-8 en consolas Windows para evitar UnicodeEncodeError
+if sys.platform.startswith('win'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except AttributeError:
+        pass
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(BASE_DIR, 'config.json')
 
@@ -318,7 +326,199 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description="Motor de renderizado de overlays animados")
     parser.add_argument('--session', type=str, help="Nombre de la sesión a procesar")
+    parser.add_argument('--path', type=str, help="Ruta del archivo HTML o directorio a procesar")
     args, unknown = parser.parse_known_args()
+
+    video_ext = CONFIG['ffmpeg'].get('extension', 'mov')
+
+    if args.path:
+        # Definir rutas de bloqueo y cola
+        queue_file = os.path.join(BASE_DIR, "queue_pending.txt")
+        qlock_dir = os.path.join(BASE_DIR, "queue_lock")
+        temp_path = os.path.join(BASE_DIR, "temp_render")
+
+        def acquire_qlock():
+            import time
+            while True:
+                try:
+                    os.mkdir(qlock_dir)
+                    return True
+                except FileExistsError:
+                    try:
+                        mtime = os.path.getmtime(qlock_dir)
+                        if time.time() - mtime > 3.0:
+                            os.rmdir(qlock_dir)
+                            continue
+                    except Exception:
+                        pass
+                    time.sleep(0.05)
+
+        def release_qlock():
+            try:
+                os.rmdir(qlock_dir)
+            except Exception:
+                pass
+
+        if args.path == "queue":
+            # MODO COLA: Procesar de forma continua usando un único navegador
+            print("\n🚀 Iniciando motor de renderizado por lotes (Navegador persistente)...")
+            from playwright.sync_api import sync_playwright
+            scale_factor = CONFIG.get('capture', {}).get('scale_factor', 1.0)
+            capture_viewport = {
+                "width": int(CONFIG['viewport']['width'] * scale_factor),
+                "height": int(CONFIG['viewport']['height'] * scale_factor),
+            }
+
+            os.makedirs(temp_path, exist_ok=True)
+
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(viewport=capture_viewport)
+                page = context.new_page()
+
+                import time
+                idle_start = None
+                renders_since_restart = 0
+
+                while True:
+                    current_path = None
+                    acquire_qlock()
+                    try:
+                        if os.path.exists(queue_file):
+                            with open(queue_file, "r", encoding="utf-8") as f:
+                                lines = [line.strip() for line in f.read().splitlines() if line.strip()]
+                            if lines:
+                                current_path = lines[0]
+                                remaining_lines = lines[1:]
+                                with open(queue_file, "w", encoding="utf-8") as f:
+                                    f.write("\n".join(remaining_lines) + ("\n" if remaining_lines else ""))
+                    finally:
+                        release_qlock()
+
+                    if current_path:
+                        idle_start = None
+                        print(f"\n▶ Procesando: {current_path}")
+                        if not os.path.exists(current_path):
+                            print(f"❌ Error: La ruta '{current_path}' no existe.")
+                            continue
+
+                        html_files_to_process = []
+                        if os.path.isdir(current_path):
+                            for f in os.listdir(current_path):
+                                if f.endswith('.html'):
+                                    html_files_to_process.append(os.path.join(current_path, f))
+                        else:
+                            if current_path.endswith('.html'):
+                                html_files_to_process.append(current_path)
+
+                        for html_path in html_files_to_process:
+                            info = extract_animation_info(html_path)
+                            if not info:
+                                print(f"⚠️ Omite `{os.path.basename(html_path)}`: Falta animation-id")
+                                continue
+                            output_dir = os.path.dirname(html_path)
+                            expected_video_path = os.path.join(output_dir, f"{info['versioned_id']}.{video_ext}")
+                            
+                            print(f"   • Renderizando [{info['versioned_id']}]...")
+                            render_html_to_video(page, html_path, expected_video_path, info, temp_path)
+                            print(f"   ✅ Guardado en: {expected_video_path}")
+                            
+                            renders_since_restart += 1
+                            # Liberar memoria RAM reciclada del navegador cada 10 renders
+                            if renders_since_restart >= 10:
+                                page.close()
+                                context.close()
+                                context = browser.new_context(viewport=capture_viewport)
+                                page = context.new_page()
+                                renders_since_restart = 0
+                    else:
+                        if idle_start is None:
+                            idle_start = time.time()
+                        elif time.time() - idle_start > 0.5:
+                            # Si pasa más de medio segundo sin tareas, cerramos
+                            break
+                        time.sleep(0.05)
+
+                page.close()
+                context.close()
+                browser.close()
+
+            # Intentar limpiar la carpeta temporal
+            try:
+                shutil.rmtree(temp_path, ignore_errors=True)
+            except Exception:
+                pass
+            print(f"\n✨ ¡Lote completado con éxito!")
+            return
+
+        # MODO INDIVIDUAL O LOCAL (ejecución directa CLI de una ruta estática)
+        target_path = os.path.abspath(args.path)
+        if not os.path.exists(target_path):
+            print(f"❌ Error: La ruta '{target_path}' no existe.")
+            sys.exit(1)
+
+        html_files_to_process = []
+        if os.path.isdir(target_path):
+            print(f"📂 Procesando directorio: {target_path}")
+            for f in os.listdir(target_path):
+                if f.endswith('.html'):
+                    html_files_to_process.append(os.path.join(target_path, f))
+            if not html_files_to_process:
+                print(f"⚠️ No se encontraron archivos .html en: {target_path}")
+                sys.exit(0)
+        else:
+            if not target_path.endswith('.html'):
+                print(f"❌ Error: El archivo '{target_path}' no es un archivo .html.")
+                sys.exit(1)
+            html_files_to_process.append(target_path)
+
+        to_render = []
+        for html_path in html_files_to_process:
+            info = extract_animation_info(html_path)
+            if not info:
+                print(f"⚠️ Omite `{os.path.basename(html_path)}`: Falta animation-id")
+                continue
+            output_dir = os.path.dirname(html_path)
+            expected_video_path = os.path.join(output_dir, f"{info['versioned_id']}.{video_ext}")
+            to_render.append((info, os.path.basename(html_path), html_path, expected_video_path))
+
+        if not to_render:
+            print("⚠️ No hay archivos HTML válidos para procesar.")
+            sys.exit(0)
+
+        os.makedirs(temp_path, exist_ok=True)
+        print("\n🚀 Iniciando renderizado...")
+        from playwright.sync_api import sync_playwright
+        scale_factor = CONFIG.get('capture', {}).get('scale_factor', 1.0)
+        capture_viewport = {
+            "width": int(CONFIG['viewport']['width'] * scale_factor),
+            "height": int(CONFIG['viewport']['height'] * scale_factor),
+        }
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport=capture_viewport)
+            page = context.new_page()
+
+            for i, (info, file, html_path, output_video_path) in enumerate(to_render):
+                v_id = info['versioned_id']
+                print(f"\n▶ Procesando [{v_id}] desde {file}...")
+                render_html_to_video(page, html_path, output_video_path, info, temp_path)
+                print(f"✅ Guardado en: {output_video_path}")
+
+                if (i + 1) % 10 == 0 and (i + 1) < len(to_render):
+                    page.close()
+                    context.close()
+                    context = browser.new_context(viewport=capture_viewport)
+                    page = context.new_page()
+
+            browser.close()
+
+        try:
+            shutil.rmtree(temp_path, ignore_errors=True)
+        except Exception:
+            pass
+        return
 
     if args.session:
         session_name = args.session
@@ -368,7 +568,6 @@ def main():
 
     to_render = []
     already_done = []
-    video_ext = CONFIG['ffmpeg'].get('extension', 'webm')
 
     for html_file in html_files:
         full_html_path = os.path.join(input_path, html_file)

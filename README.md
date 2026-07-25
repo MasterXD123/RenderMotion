@@ -14,6 +14,25 @@
 * **Optimizado:** Captura por cuadros congelando el tiempo de la línea de GSAP (`gsap.seek()`) sin esperas artificiales en tiempo real. Reutiliza el navegador Chromium (Playwright) para sesiones completas reduciendo drásticamente el consumo de RAM.
 * **Auditoría e Historial (Logs):** Guarda toda la salida detallada de la renderización y FFMPEG en `temp/render.log` dentro de cada sesión para facilitar la depuración.
 
+## 🖱️ Integración con Menú Contextual (Clic Derecho)
+
+RenderMotion incluye una capa adaptadora desacoplada que permite procesar archivos `.html` o carpetas completas directamente desde el menú contextual (clic derecho) de Windows, exportando el resultado en la misma ubicación del archivo de origen (*in-place*).
+
+### Características del Adaptador:
+* **Procesamiento en Cola Única (Zero-Overhead):** Si seleccionas múltiples archivos a la vez, se procesarán todos secuencialmente dentro de una única ventana de consola compartiendo la misma instancia del navegador, reduciendo drásticamente el consumo de CPU y RAM.
+* **Auto-Reciclaje de RAM:** El navegador se recicla cada 10 renders para evitar fugas de memoria y asegurar estabilidad con cientos de archivos.
+* **Cierre Automático:** La ventana de terminal se cierra automáticamente al completar todos los trabajos de la cola.
+* **Auto-Sanación:** Si el proceso es interrumpido de manera forzada, el sistema limpia los bloqueos residuales en la siguiente ejecución para evitar bloqueos.
+
+### Instalación / Desinstalación
+1. Coloca opcionalmente un icono en `assets/icon.ico`.
+2. Ejecuta el script de configuración en tu terminal:
+   ```bash
+   python setup_context_menu.py
+   ```
+3. Selecciona `1` para instalar o `2` para desinstalar de forma limpia (no requiere permisos de administrador).
+4. En Windows 11, haz clic derecho sobre un archivo o directorio, selecciona **"Mostrar más opciones"** y elige **"Procesar con RenderMotion"**.
+
 ---
 
 ## 📁 Estructura del Proyecto

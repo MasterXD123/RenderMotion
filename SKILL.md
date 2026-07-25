@@ -113,6 +113,15 @@ Mapea los alias semánticos de SFX a los archivos físicos de audio:
 
 ---
 
+## 🖱️ Capa Adaptadora y Menú Contextual (v2.3)
+
+* **Adaptador Desacoplado (`context_adapter.py`):** Actúa como puente que recibe la ruta seleccionada por el usuario (archivo individual o carpeta completa) desde el menú contextual del sistema operativo y la registra en la cola.
+* **Procesador de Cola Nivel OS (`render_session.py --path queue`):** Procesa de forma secuencial y limpia todos los archivos en cola, manteniendo una única ventana de terminal y abriendo/cerrando el navegador Playwright **solo una vez** en total para ahorrar recursos.
+* **Reciclado de Contexto de Navegación:** El motor de renderizado recicla el contexto del navegador cada 10 renders completados para mantener la RAM limpia y estable frente a grandes volúmenes de archivos.
+* **Instalador de Registro (`setup_context_menu.py`):** Configura la entrada `"Procesar con RenderMotion"` en el registro de Windows del usuario actual (`HKEY_CURRENT_USER\Software\Classes`), permitiendo instalar y desinstalar la funcionalidad sin requerir privilegios de administrador.
+
+---
+
 ## 📝 Prompt Maestro para Generación con IA (v2.2)
 
 > Actúa como **Director de Arte de Motion Graphics Senior** especializado en overlays y efectos visuales para TikTok, Reels y Shorts. Tu objetivo es crear un overlay animado de nivel premium utilizando HTML, CSS (Tailwind) y GSAP.
