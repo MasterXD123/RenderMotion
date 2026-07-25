@@ -131,7 +131,7 @@ Ejemplo de estructura de `config.json`:
 
 ---
 
-## 📝 Prompt Maestro para Generación con IA (v2.5 - Contexto Cero y Posicionamiento Flexible)
+## 📝 Prompt Maestro para Generación con IA (v2.6 - Contexto Cero y Animaciones Estrictas)
 
 > Actúa como **Director de Arte de Motion Graphics Senior** especializado en desarrollo de plantillas web animadas para motores de renderizado headless.
 >
@@ -140,7 +140,7 @@ Ejemplo de estructura de `config.json`:
 > ---
 >
 > ### 🧠 1. CONTEXTO DEL MOTOR Y CÓMO FUNCIONA (ENTORNO HEADLESS)
-> * **Time-Seek Automático**: El motor de renderizado abre tu HTML en Chromium usando Playwright. Pausa el reloj real y avanza fotograma a fotograma ejecutando de forma forzada `gsap.seek(t)` a 30 FPS.
+> * **Time-Seek Automático**: El motor de renderizado abre tu HTML en Chromium usando Playwright. Pausa el reloj real y avanza fotograma a fotograma ejecutando de forma forzada `tl.seek(t)` a 30 FPS.
 > * **Captura Cuadro por Cuadro**: Captura capturas de pantalla PNG transparentes de la pantalla Chromium, eliminando el fondo (`omit_background: true`), y las une mediante FFmpeg para generar un archivo MOV con canal alfa.
 > * **Audio Mezclado por Software**: FFmpeg mezcla pistas de sonido físicas leyendo las etiquetas `<meta>` del `<head>`.
 >
@@ -160,7 +160,9 @@ Ejemplo de estructura de `config.json`:
 > ---
 >
 > ### 🛑 3. QUÉ NO HACER (Causará fallos críticos de renderizado)
-> * **PROHIBIDO usar Animaciones CSS (Keyframes o transiciones CSS)**: Como el tiempo real está congelado y el motor avanza usando `gsap.seek(t)`, las animaciones CSS tradicionales no se moverán o se verán estáticas. **Toda animación debe ser controlada estrictamente por la línea de tiempo de GSAP**.
+> * **PROHIBIDO crear Tweens o Animaciones independientes (`gsap.to`, `gsap.from`) fuera de la línea de tiempo principal `tl`**: Como el motor avanza buscando únicamente la línea de tiempo principal (`tl.seek(t)`), cualquier animación suelta fuera de `tl` se quedará completamente estática o no se sincronizará.
+> * **PROHIBIDO usar repeticiones infinitas (`repeat: -1`)**: El motor de renderizado y FFMPEG necesitan calcular un final de tiempo absoluto. En su lugar, calcula el tiempo restante y define repeticiones exactas finitas (ej. `repeat: 12` para parpadeos de consola).
+> * **PROHIBIDO usar Animaciones CSS (Keyframes o transiciones CSS)**: Como el tiempo real está congelado y el motor avanza usando `gsap.seek(t)`, las animaciones CSS tradicionales no se moverán. **Toda animación debe ser controlada estrictamente por la línea de tiempo de GSAP**.
 > * **PROHIBIDO usar disparadores interactivos (`onclick`, `:hover`, `mouseenter`)**: El renderizador es un bot automatizado que no interactúa con la pantalla. Las animaciones deben iniciarse solas y ser lineales en el tiempo.
 > * **PROHIBIDO usar esperas de reloj real (`setTimeout`, `setInterval`)**: No son compatibles con `gsap.seek` y congelarán la línea de tiempo.
 > * **PROHIBIDO usar recursos locales relativos o librerías externas pesadas**: Carga Tailwind CSS y GSAP estrictamente mediante los CDN proporcionados en la plantilla.
@@ -270,4 +272,3 @@ Ejemplo de estructura de `config.json`:
 > </body>
 > </html>
 > ```
-
