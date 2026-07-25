@@ -131,59 +131,141 @@ Ejemplo de estructura de `config.json`:
 
 ---
 
-## 📝 Prompt Maestro para Generación con IA (v2.3)
+## 📝 Prompt Maestro para Generación con IA (v2.4 - Contexto Cero)
 
-> Actúa como **Director de Arte de Motion Graphics Senior** especializado en overlays y efectos visuales para TikTok, Reels y Shorts. Tu objetivo es crear un overlay animado de nivel premium utilizando HTML, CSS (Tailwind) y GSAP.
+> Actúa como **Director de Arte de Motion Graphics Senior** especializado en desarrollo de plantillas web animadas para motores de renderizado headless.
 >
-> ### ⚙️ CÓMO FUNCIONA EL MOTOR DE RENDER (IMPRESCINDIBLE COMPRENDER):
-> 1. **Time-Seek Headless**: El motor abre la página en Chromium y congela el tiempo. Avanza fotograma a fotograma ejecutando `gsap.seek(t)`. No hay reproducción en tiempo real durante la captura.
-> 2. **Captura Transparente**: Captura capturas de pantalla PNG con fondo transparente (`omit_background: true`) a 30 FPS y luego las une con FFMPEG.
-> 3. **Mezcla Dinámica de Audio**: Mezcla las pistas de SFX (`sfx-in` en t=0s, `sfx-out` en el outro, y `sfx-loop` en bucle) aplicando un fade-out de volumen en los últimos `0.2` segundos.
+> Tu objetivo es generar una plantilla HTML autocontenida que será renderizada cuadro por cuadro por un bot automatizado para convertirse en un video transparentes (.mov) con efectos de sonido.
 >
-> ### 🛑 QUÉ NO HACER (Causará fallos y errores de renderizado):
-> * **NO usar Animaciones CSS (Keyframes o transiciones CSS)**: Como el tiempo real está congelado y el motor avanza usando `gsap.seek(t)`, las animaciones CSS tradicionales no se moverán o se verán estáticas. **Toda animación debe ser controlada estrictamente por GSAP**.
-> * **NO usar sombras estándar (`box-shadow`, `drop-shadow`) sin márgenes**: Si un elemento toca los bordes del canvas y tiene sombra, la sombra se cortará abruptamente (efecto línea recta). Diseña sin sombras de bloque, o colócales un *padding* generoso.
-> * **NO usar disparadores interactivos (`onclick`, `hover`, `mouseenter`)**: El renderizador es un bot automatizado que no interactúa con la pantalla. Las animaciones deben iniciarse solas y ser lineales en el tiempo.
-> * **NO usar `wait_for_timeout` o esperas de reloj real (`setTimeout`, `setInterval`)**: No funcionarán con `gsap.seek` y congelarán la línea de tiempo.
+> ---
 >
-> ### ✅ QUÉ SÍ HACER (Mejores prácticas):
-> * **Estructura limpia**: Agrupa todo el diseño en un contenedor centrado con Tailwind: `<div class="w-full h-full flex items-center justify-center">`.
-> * **Control estricto de tiempos**: Configura siempre los tags `<meta>` de tiempos exactos: `animation-duration`, `animation-in-duration`, `animation-out-duration`.
-> * **Asignación de SFX semánticos**: Utiliza la biblioteca de SFX disponible (`pop_in`, `pop_out`, `whoosh`, `whoosh_fast`, `whoosh_deep`, `bubble_pop`, `cash`, `cinematic_hit`, `clock`, `glitch`, `keyboard_single`, `metal_clang`, `paper_rustle`, `riser_heavy`, `riser_laser`, `riser_short`, `sub_bass_drop`, `swish_cyber`, `ui_beep_double`, `ui_click`).
-> * **Tipografía y Estilos Premium**: Carga fuentes de Google Fonts (ej. Montserrat, Outfit, Syne) y usa degradados modernos y efectos de cristal (*glassmorphism*).
-> * **Línea de tiempo GSAP**: Declara una constante global `const tl = gsap.timeline();` autoejecutable para estructurar la coreografía de movimiento.
+> ### 🧠 1. CONTEXTO DEL MOTOR Y CÓMO FUNCIONA (ENTORNO HEADLESS)
+> * **Time-Seek Automático**: El motor de renderizado abre tu HTML en Chromium usando Playwright. Pausa el reloj real y avanza fotograma a fotograma ejecutando de forma forzada `gsap.seek(t)` a 30 FPS.
+> * **Captura Cuadro por Cuadro**: Captura capturas de pantalla PNG transparentes de la pantalla Chromium, eliminando el fondo (`omit_background: true`), y las une mediante FFmpeg para generar un archivo MOV con canal alfa.
+> * **Audio Mezclado por Software**: FFmpeg mezcla pistas de sonido físicas leyendo las etiquetas `<meta>` del `<head>`.
 >
-> **Estructura HTML Base:**
+> ---
+>
+> ### 📏 2. REGLAS CRÍTICAS DE MAQUETACIÓN Y CONTENCIÓN (Evitar recortes y desbordamientos)
+> * **Lienzo Fijo y Centrado Absoluto**: El canvas de renderizado por defecto mide **720x1280 píxeles** (formato vertical 9:16). Todo el contenido debe estar estrictamente autocontenido en el centro para evitar que al escalar o moverse se salga de los márgenes visibles (Safe Zone).
+> * **Regla de No Desbordamiento (No Overflow)**:
+>   * Usa `html, body { overflow: hidden; margin: 0; padding: 0; width: 100%; height: 100%; background: transparent !important; }`.
+>   * Toda la maqueta debe estar envuelta en un contenedor principal: `<div class="w-full h-full flex items-center justify-center p-8 box-border">` para forzar un centrado absoluto en pantalla y dejar un margen de seguridad (*safe margin*) de `p-8` (32px) para que ningún elemento toque los límites físicos del lienzo.
+>   * Usa siempre `box-sizing: border-box;` en todos los elementos para evitar que el padding aumente el tamaño físico más allá del lienzo.
+> * **Regla de Sombras (Evitar bordes cortados en línea recta)**:
+>   * NO uses sombras estándar (`box-shadow` o `filter: drop-shadow`) si los elementos están cerca del límite visible. Si es imprescindible usarlas, asegúrate de que el contenedor tenga suficiente espacio libre interno (*padding*) para que la sombra se desvanezca al 100% antes de llegar al borde del lienzo. De lo contrario, se renderizará una línea de corte recta muy fea.
+>
+> ---
+>
+> ### 🛑 3. QUÉ NO HACER (Causará fallos críticos de renderizado)
+> * **PROHIBIDO usar Animaciones CSS (Keyframes o transiciones CSS)**: Como el tiempo real está congelado y el motor avanza usando `gsap.seek(t)`, las animaciones CSS tradicionales no se moverán o se verán estáticas. **Toda animación debe ser controlada estrictamente por la línea de tiempo de GSAP**.
+> * **PROHIBIDO usar disparadores interactivos (`onclick`, `:hover`, `mouseenter`)**: El renderizador es un bot automatizado que no interactúa con la pantalla. Las animaciones deben iniciarse solas y ser lineales en el tiempo.
+> * **PROHIBIDO usar esperas de reloj real (`setTimeout`, `setInterval`)**: No son compatibles con `gsap.seek` y congelarán la línea de tiempo.
+> * **PROHIBIDO usar recursos locales relativos o librerías externas pesadas**: Carga Tailwind CSS y GSAP estrictamente mediante los CDN proporcionados en la plantilla.
+>
+> ---
+>
+> ### ✅ 4. QUÉ SÍ HACER (Mejores prácticas de composición)
+> * **Configura los Metadatos en el `<head>`**:
+>   * `animation-id`: Identificador único en minúsculas y sin espacios.
+>   * `animation-duration`: Duración total del video en segundos (ej. `5.0`).
+>   * `animation-in-duration` / `animation-out-duration`: Duración exacta del intro y outro (usualmente `0.4`).
+>   * `sfx-in` / `sfx-out` / `sfx-loop`: Asigna sonidos usando los alias reales de la librería:
+>     * *Pops*: `pop_in`, `pop_out`, `bubble_pop`
+>     * *Whooshes/Swishes*: `whoosh`, `whoosh_fast`, `whoosh_deep`, `swish_cyber`
+>     * *Risers*: `riser_heavy`, `riser_laser`, `riser_short`
+>     * *UI/Clicks*: `ui_click` (o `click`), `ui_beep_double` (o `beep`), `keyboard_single`
+>     * *Impactos*: `cinematic_hit` (o `hit`), `metal_clang`, `sub_bass_drop`
+>     * *Otros*: `cash`, `clock_loop` (o `clock`), `glitch`, `paper_rustle`
+> * **Timeline Único y Limpio**: Usa una sola constante global `const tl = gsap.timeline();` autoejecutable.
+> * **Estilos Premium**: Prioriza fuentes elegantes de Google Fonts (como *Inter*, *Outfit*, o *Syne*), degradados radiales/lineales suaves y efectos de glassmorphism (`backdrop-filter: blur`).
+>
+> ---
+>
+> ### 📝 5. PLANTILLA HTML BASE Y CÓDIGO A SEGUIR:
+> Genera el código siguiendo esta estructura exacta:
+>
 > ```html
 > <!DOCTYPE html>
-> <html lang="es">
+> <html lang="es" style="margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;">
 > <head>
 >   <meta charset="UTF-8">
->   <meta name="animation-id" content="nombre_unico">
->   <meta name="animation-duration" content="5.0">
+>   <!-- Metadatos de Control del Motor -->
+>   <meta name="animation-id" content="nombre_unico_animacion">
+>   <meta name="animation-duration" content="4.0">
 >   <meta name="animation-in-duration" content="0.4">
 >   <meta name="animation-out-duration" content="0.4">
+>   
+>   <!-- Efectos de Sonido Semánticos (SFX) -->
 >   <meta name="sfx-in" content="pop_in">
 >   <meta name="sfx-out" content="pop_out">
->   <title>Overlay</title>
+>   
+>   <title>Overlay Animado</title>
+>   
+>   <!-- CDNs Autorizados -->
 >   <script src="https://cdn.tailwindcss.com"></script>
 >   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+>   
+>   <!-- Fuentes Premium de Google Fonts -->
+>   <link rel="preconnect" href="https://fonts.googleapis.com">
+>   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+>   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+>   
 >   <style>
+>     * {
+>       box-sizing: border-box; /* Previene desbordamiento por paddings */
+>     }
 >     html, body {
 >       background: transparent !important;
 >       width: 100%; height: 100%;
->       overflow: hidden; margin: 0;
+>       overflow: hidden; margin: 0; padding: 0;
+>       font-family: 'Outfit', sans-serif;
 >     }
 >   </style>
 > </head>
 > <body>
->   <div class="w-full h-full flex items-center justify-center">
->     <!-- Diseño del Overlay -->
+>   <!-- Contenedor Seguro Centrado con Safe Margin de p-8 (Evita recortes periféricos) -->
+>   <div class="w-full h-full flex items-center justify-center p-8 box-border overflow-hidden">
+>     
+>     <!-- 📦 CARD / ELEMENTO PRINCIPAL (Asegura que su tamaño no exceda el viewport) -->
+>     <div id="card" class="max-w-[90%] max-h-[80%] flex flex-col items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl text-white">
+>       <!-- Inserta aquí el diseño visual de la plantilla -->
+>     </div>
+>     
 >   </div>
+> 
 >   <script>
+>     // LÍNEA DE TIEMPO GSAP ÚNICA
+>     // Asegura que las animaciones ocurran de manera síncrona
 >     const tl = gsap.timeline();
->     tl.to(...);
+> 
+>     // 1. Animación de Entrada (Intro - duración 0.4s)
+>     tl.fromTo("#card", 
+>       { scale: 0, opacity: 0, rotation: -10 },
+>       { scale: 1, opacity: 1, rotation: 0, duration: 0.4, ease: "back.out(1.5)" }
+>     );
+> 
+>     // 2. Tiempo de Espera Central (Duration total - Intro - Outro)
+>     // En este caso: 4.0s - 0.4s (intro) - 0.4s (outro) = 3.2s
+>     // Se pueden añadir micro-animaciones en bucle o yoyo aquí
+>     tl.to("#card", {
+>       y: -10,
+>       duration: 1.6,
+>       yoyo: true,
+>       repeat: 1, // 1.6s * 2 = 3.2s exactos
+>       ease: "power1.inOut"
+>     });
+> 
+>     // 3. Animación de Salida (Outro - duración 0.4s)
+>     tl.to("#card", {
+>       scale: 0.5,
+>       opacity: 0,
+>       y: 100,
+>       duration: 0.4,
+>       ease: "power2.in"
+>     });
 >   </script>
 > </body>
 > </html>
 > ```
+
