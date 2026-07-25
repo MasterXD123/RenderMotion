@@ -190,9 +190,9 @@ def render_html_to_video(page, html_path, output_video, info, temp_path):
                 page.evaluate(f"""() => {{
                     if (window.gsap) {{
                         if (window._renderRootTimeline) {{
-                            window._renderRootTimeline.seek({t});
+                            window._renderRootTimeline.seek({t}, false);
                         }}
-                        gsap.globalTimeline.seek({t});
+                        gsap.globalTimeline.seek({t}, false);
                     }}
                 }}""")
                 frame_path = os.path.join(temp_path, f"frame_{frame:04d}.png")
